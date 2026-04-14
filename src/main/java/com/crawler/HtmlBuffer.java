@@ -40,20 +40,35 @@ public class HtmlBuffer {
 
     }
 
-    public boolean flushRemaining(){
-
-        return true;
-    }
-
 
     public boolean batchInsert() {
-        // connect to database
-        // batch inset
-        // if its successful return true
-        // else retry 3 times
-        // return false
-        return true;
+        PageRepository repository = PageRepository.getInstance();
+        int maxRetry = 3;
+
+        for (int attempt = 1; attempt <= maxRetry; attempt++) {
+            if (repository.addPages(pageContents, index)) return true;
+
+            System.out.println("retry attempt " + attempt + "failed. Retrying...");
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        return false;
     }
 
+    public boolean flushRemaining() {
+        if (index > 0) {
+            boolean success = batchInsert();
+            if (success) {
+                java.util.Arrays.fill(pageContents, null);
+                index = 0;
+                System.out.println("Remaining " + index + " elements flushed to database");
+            }
+            return success;
+        }
+        return true;
+    }
 
 }
