@@ -12,7 +12,7 @@ import java.util.Map;
 
 public class RobotsTxtManager {
 
-    // تنظیمات اتصال
+    // Connection settings
     private static final String USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
     private static final int TIMEOUT_MS = 10000;
     private static RobotsTxtManager instance;
@@ -65,7 +65,10 @@ public class RobotsTxtManager {
             return true;
 
         } catch (URISyntaxException e) {
-            System.err.println("Invalid URI syntax: " + url);
+            CrawlerStats.addLog("Invalid URI syntax: " + url,
+                    "Robots Manager",
+                    MessageCodes.WARNING,
+                    false);
             return false;
         }
     }
@@ -101,9 +104,12 @@ public class RobotsTxtManager {
                 }
             }
         } catch (Exception e) {
+            CrawlerStats.addLog("Failed to fetch robots.txt for: " + host + " - " + e.getMessage(),
+                    "Robots Manager",
+                    MessageCodes.WARNING, false);
 
-            System.err.println("Failed to fetch robots.txt for: " + host + " - " + e.getMessage());
         }
+
 
         return disallowedPaths;
     }

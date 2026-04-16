@@ -22,8 +22,8 @@ public class UrlChecker {
         return instance;
     }
 
-    public boolean addNewUrl(String url) {
-        return checkedUrls.add(url);
+    public void addNewUrl(String url) {
+        checkedUrls.add(url);
     }
 
     public int getVisitedUrlCount() {

@@ -30,6 +30,9 @@ public class PageRepository {
             statement.execute(createTable);
         } catch (Exception e) {
             System.err.println("Database connection failed" + e.getMessage());
+            CrawlerStats.addLog("Database connection failed" + e.getMessage(),
+                    "Page Repository",
+                    MessageCodes.ERROR, true);
         }
     }
 
@@ -56,7 +59,9 @@ public class PageRepository {
             connection.commit();
             return true;
         } catch (Exception e) {
-            System.err.println("Batch insert failed" + e.getMessage());
+            CrawlerStats.addLog("Batch insert failed" + e.getMessage(),
+                    "Page Repository",
+                    MessageCodes.ERROR, true);
             return false;
         }
     }

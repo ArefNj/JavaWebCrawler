@@ -1,16 +1,15 @@
 package com.crawler;
 
-import java.util.ArrayDeque;
 import java.util.Queue;
+import java.util.concurrent.LinkedBlockingQueue;
 
 public class UrlQueue {
 
     private static UrlQueue instance;
     private final Queue<String> queue;
 
-    // ۱. سازنده باید private باشد تا کسی نتواند از بیرون شیء جدید بسازد
     private UrlQueue() {
-        this.queue = new ArrayDeque<>();
+        this.queue = new LinkedBlockingQueue<>();
     }
 
     public static UrlQueue getInstance() {
@@ -31,4 +30,6 @@ public class UrlQueue {
     public String dequeue() {
         return queue.poll();
     }
+
+
 }

@@ -10,22 +10,29 @@ public class Main {
 
         long startTime = System.currentTimeMillis();
 
-        // شروع فرآیند
+        // Start Crawling
         engine.start();
 
         long endTime = System.currentTimeMillis();
         long totalTimeSeconds = (endTime - startTime) / 1000;
-        System.out.println("Total Execution Time: " + totalTimeSeconds + " seconds.");
+
+        System.out.println("\n=== Final Crawler Statistics ===");
+        System.out.println("Total Time: " + totalTimeSeconds + " seconds");
+        System.out.println("Total Discovered URLs : " + CrawlerStats.getInstance().getTotalDiscoveredUrls());
+        System.out.println("Total Errors: " + CrawlerStats.getInstance().getErrorCount());
+        System.out.println("The page stored at " + PageRepository.getDB_URL());
+
+        // generate the logs
+
+        CrawlerStats.getInstance().exportLogsToFile("crawler_error_logs.txt", totalTimeSeconds);
     }
 
     private static CrawlerEngine getCrawlerEngine() {
         String seedUrl = "https://www.varzesh3.com/";
         String baseDomain = "varzesh3.com";
-        int maxPages = 10000;
-        int bufferSize = -1; // default 1024 page
+        int maxPages = 10_000; // maximum pages that want to crawl
+        int bufferSize = 1024; // buffer size for pages then Batch insertion into database
         long politenessDelayMs = 800;
-
-        // راه‌اندازی موتور کراولر
 
         return new CrawlerEngine(
                 seedUrl,

@@ -1,5 +1,7 @@
 package com.crawler;
 
+import java.util.Arrays;
+
 public class HtmlBuffer {
     private static HtmlBuffer instance;
     private final int MAX_HTML_BUFFER_SIZE;
@@ -29,16 +31,28 @@ public class HtmlBuffer {
 
     public void addPage(PageContent pageContent) {
         pageContents[index++] = pageContent;
+
         if (index == MAX_HTML_BUFFER_SIZE) {
-            if (!batchInsert()) {
-                throw new RuntimeException("cannot insert elements into the database");
-            } else {
-                System.out.println("batch inserted successfully");
-                java.util.Arrays.fill(pageContents, null);
-                index = 0;
-            }
+            InsertIntoDatabase();
         }
 
+    }
+
+    private void InsertIntoDatabase() {
+        if (!batchInsert()) {
+            String message = "Fatal Database Error: Cannot insert batch after retries.";
+            CrawlerStats.addLog(message, "Database", MessageCodes.CRUCIAL_ERROR, true);
+            java.util.Arrays.fill(pageContents, null);
+            index = 0;
+
+            throw new RuntimeException(message);
+        } else {
+            CrawlerStats.addLog("Batch Insertion successfully",
+                    "DataBase Insertion",
+                    MessageCodes.MESSAGE, true);
+            Arrays.fill(pageContents, null);
+            index = 0;
+        }
     }
 
 
@@ -49,7 +63,9 @@ public class HtmlBuffer {
         for (int attempt = 1; attempt <= maxRetry; attempt++) {
             if (repository.addPages(pageContents, index)) return true;
 
-            System.out.println("retry attempt " + attempt + "failed. Retrying...");
+            CrawlerStats.addLog("retry attempt " + attempt + "failed. Retrying...",
+                    "DataBase Insertion",
+                    MessageCodes.WARNING, attempt == maxRetry);
             try {
                 Thread.sleep(1000);
             } catch (InterruptedException e) {
@@ -59,17 +75,19 @@ public class HtmlBuffer {
         return false;
     }
 
-    public boolean flushRemaining() {
+    public void flushRemaining() {
         if (index > 0) {
+            int tempIndex = index;
             boolean success = batchInsert();
             if (success) {
                 java.util.Arrays.fill(pageContents, null);
                 index = 0;
-                System.out.println("Remaining " + index + " elements flushed to database");
+                CrawlerStats.addLog("Remaining " + tempIndex + " elements flushed to database", "Flush remaining", MessageCodes.MESSAGE, true);
+            } else {
+                CrawlerStats.addLog("Cannot flush the Remaining " + tempIndex + " elements to database", "Flush remaining", MessageCodes.ERROR, true);
             }
-            return success;
         }
-        return true;
     }
+
 
 }
