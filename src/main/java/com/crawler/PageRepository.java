@@ -4,7 +4,7 @@ import java.sql.*;
 
 public class PageRepository {
     private static PageRepository instance;
-    private final String DB_URL = "jdbc:sqlite:page_repository.sqlite";
+    private static final String DB_URL = "jdbc:sqlite:page_repository.sqlite";
 
     private PageRepository() {
         initDatabase();
@@ -19,12 +19,14 @@ public class PageRepository {
 
     private void initDatabase() {
         String createTable = """
-                CREATE TABLE IF NOT EXISTS `crawler` (
+                CREATE TABLE IF NOT EXISTS `pages` (
                 `url` TEXT PRIMARY KEY,
                 `html_content` TEXT,
                 `crawled_at` TIMESTAMP);""";
 
-        try (Connection connection = DriverManager.getConnection(DB_URL); Statement statement = connection.createStatement()) {
+        try (Connection connection = DriverManager.getConnection(DB_URL);
+             Statement statement = connection.createStatement()) {
+
             statement.execute(createTable);
         } catch (Exception e) {
             System.err.println("Database connection failed" + e.getMessage());
@@ -34,8 +36,9 @@ public class PageRepository {
     public boolean addPages(PageContent[] pageContents, int count) {
         String insertSQL = "INSERT OR IGNORE INTO pages (url, html_content, crawled_at) VALUES (?, ?, ?)";
 
-        try (Connection connection = DriverManager.getConnection(DB_URL); PreparedStatement statement = connection.prepareStatement(insertSQL)) {
-            PreparedStatement preparedStatement = connection.prepareStatement(insertSQL);
+        try (Connection connection = DriverManager.getConnection(DB_URL);
+             PreparedStatement preparedStatement = connection.prepareStatement(insertSQL)) {
+//
             // for maximum performance
             connection.setAutoCommit(false);
 
@@ -56,5 +59,9 @@ public class PageRepository {
             System.err.println("Batch insert failed" + e.getMessage());
             return false;
         }
+    }
+
+    public static String getDB_URL() {
+        return DB_URL.substring(4);
     }
 }

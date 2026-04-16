@@ -1,27 +1,38 @@
 package com.crawler;
 
-import org.jsoup.Jsoup;
-import org.jsoup.nodes.Document;
-import java.io.IOException;
-
 public class Main {
     public static void main(String[] args) {
-        String testUrl = "https://linkdooni.site/";
+        // 4 hours caching the IP (DNS resolving bottleneck)
+        java.security.Security.setProperty("networkaddress.cache.ttl", "14400");
 
-        try {
-            System.out.println("Connecting to: " + testUrl);
+        // initial settings
+        CrawlerEngine engine = getCrawlerEngine();
 
-            // دانلود و پارس کردن همزمان صفحه توسط Jsoup
-            Document doc = Jsoup.connect(testUrl).get();
+        long startTime = System.currentTimeMillis();
 
-            // استخراج عنوان صفحه
-            String title = doc.title();
+        // شروع فرآیند
+        engine.start();
 
+        long endTime = System.currentTimeMillis();
+        long totalTimeSeconds = (endTime - startTime) / 1000;
+        System.out.println("Total Execution Time: " + totalTimeSeconds + " seconds.");
+    }
 
-            System.out.println("Success! Page Title is: " + title);
+    private static CrawlerEngine getCrawlerEngine() {
+        String seedUrl = "https://www.varzesh3.com/";
+        String baseDomain = "varzesh3.com";
+        int maxPages = 10000;
+        int bufferSize = -1; // default 1024 page
+        long politenessDelayMs = 800;
 
-        } catch (IOException e) {
-            System.out.println("Error: " + e.getMessage());
-        }
+        // راه‌اندازی موتور کراولر
+
+        return new CrawlerEngine(
+                seedUrl,
+                baseDomain,
+                maxPages,
+                bufferSize,
+                politenessDelayMs
+        );
     }
 }

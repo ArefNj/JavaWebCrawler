@@ -2,18 +2,19 @@ package com.crawler;
 
 public class HtmlBuffer {
     private static HtmlBuffer instance;
-    private final int MAX_HTML_BUFFER_SIZE = 1024;
+    private final int MAX_HTML_BUFFER_SIZE;
     private final PageContent[] pageContents;
     private int index;
 
-    private HtmlBuffer() {
+    private HtmlBuffer(int bufferSize) {
+        MAX_HTML_BUFFER_SIZE = bufferSize <= 0 ? 1024 : bufferSize;
         pageContents = new PageContent[MAX_HTML_BUFFER_SIZE];
         index = 0;
     }
 
-    public static HtmlBuffer getInstance() {
+    public static HtmlBuffer getInstance(int bufferSize) {
         if (instance == null) {
-            instance = new HtmlBuffer();
+            instance = new HtmlBuffer(bufferSize);
         }
         return instance;
     }
@@ -26,7 +27,7 @@ public class HtmlBuffer {
         return index == 0;
     }
 
-    public void addHtmlUrl(PageContent pageContent) {
+    public void addPage(PageContent pageContent) {
         pageContents[index++] = pageContent;
         if (index == MAX_HTML_BUFFER_SIZE) {
             if (!batchInsert()) {
