@@ -20,7 +20,6 @@ public class Main {
         System.out.println("Total Time: " + totalTimeSeconds + " seconds");
         System.out.println("Total Discovered URLs : " + CrawlerStats.getInstance().getTotalDiscoveredUrls());
         System.out.println("Total Errors: " + CrawlerStats.getInstance().getErrorCount());
-        System.out.println("The page stored at " + PageRepository.getDB_URL());
 
         // generate the logs
 
@@ -28,18 +27,27 @@ public class Main {
     }
 
     private static CrawlerEngine getCrawlerEngine() {
-        String seedUrl = "https://www.varzesh3.com/";
-        String baseDomain = "varzesh3.com";
+        String seedUrl = "https://www.technolife.com/";
+        String baseDomain = "technolife.com";
         int maxPages = 10_000; // maximum pages that want to crawl
         int bufferSize = 1024; // buffer size for pages then Batch insertion into database
-        long politenessDelayMs = 800;
+        long politenessDelayMs = 1200;
 
-        return new CrawlerEngine(
-                seedUrl,
-                baseDomain,
-                maxPages,
-                bufferSize,
-                politenessDelayMs
-        );
+        UrlQueue queue = UrlQueue.getInstance();
+        UrlChecker checker = UrlChecker.getInstance(maxPages);
+        Fetcher fetcher = new Fetcher();
+        HtmlParser parser = new HtmlParser();
+        RobotsTxtManager robotManager = RobotsTxtManager.getInstance();
+        HtmlBuffer buffer = HtmlBuffer.getInstance(bufferSize);
+
+
+        return new CrawlerEngine.Builder()
+                .setQueue(queue)
+                .setChecker(checker)
+                .setBuffer(buffer)
+                .setParser(parser)
+                .setRobotsTxtManager(robotManager)
+                .setFetcher(fetcher)
+                .build(seedUrl,baseDomain,maxPages,politenessDelayMs);
     }
 }

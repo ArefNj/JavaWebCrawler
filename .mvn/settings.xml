@@ -1,0 +1,44 @@
+<settings>
+    <mirrors>
+        <mirror>
+            <id>iranserver-maven</id>
+            <name>Iranserver Maven Mirror</name>
+            <url>https://maven.iranserver.com/repository/maven/</url>
+            <mirrorOf>*</mirrorOf>
+        </mirror>
+    </mirrors>
+
+    <profiles>
+        <profile>
+            <id>iranserver</id>
+            <repositories>
+                <repository>
+                    <id>maven.iranserver.com</id>
+                    <url>https://maven.iranserver.com/repository/maven/</url>
+                    <releases>
+                        <enabled>true</enabled>
+                    </releases>
+                    <snapshots>
+                        <enabled>true</enabled>
+                    </snapshots>
+                </repository>
+            </repositories>
+            <pluginRepositories>
+                <pluginRepository>
+                    <id>maven.iranserver.com</id>
+                    <url>https://maven.iranserver.com/repository/maven/</url>
+                    <releases>
+                        <enabled>true</enabled>
+                    </releases>
+                    <snapshots>
+                        <enabled>true</enabled>
+                    </snapshots>
+                </pluginRepository>
+            </pluginRepositories>
+        </profile>
+    </profiles>
+
+    <activeProfiles>
+        <activeProfile>iranserver</activeProfile>
+    </activeProfiles>
+</settings>

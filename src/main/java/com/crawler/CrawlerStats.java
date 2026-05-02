@@ -39,7 +39,6 @@ public class CrawlerStats {
             }
             case WARNING, MESSAGE  -> {
                 if (show) System.out.println(logEntry);
-                System.out.println(logEntry);
             }
         }
 

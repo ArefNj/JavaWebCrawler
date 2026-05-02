@@ -37,3 +37,9 @@ build/
 ### Mac OS ###
 .DS_Store
 /page_repository.sqlite
+*.zip
+*.txt
+*.png
+*.pdf
+
+*.xz

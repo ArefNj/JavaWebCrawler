@@ -15,18 +15,18 @@ public class CrawlerEngine {
     private final HtmlBuffer buffer;
     private final RobotsTxtManager robotsManager;
 
-    public CrawlerEngine(String seedUrl, String baseDomain, int maxPages, int bufferSize, long politenessDelayMs) {
+    private CrawlerEngine(String seedUrl, String baseDomain, int maxPages, long politenessDelayMs, Builder builder) {
         this.seedUrl = seedUrl;
         this.baseDomain = baseDomain;
         this.maxPages = maxPages;
         this.politenessDelayMs = politenessDelayMs;
 
-        this.queue = UrlQueue.getInstance();
-        this.checker = UrlChecker.getInstance(maxPages);
-        this.fetcher = new Fetcher();
-        this.parser = new HtmlParser();
-        this.buffer = HtmlBuffer.getInstance(bufferSize);
-        this.robotsManager = RobotsTxtManager.getInstance();
+        this.queue = builder.queue;
+        this.checker = builder.checker;
+        this.fetcher = builder.fetcher;
+        this.parser = builder.parser;
+        this.buffer = builder.buffer;
+        this.robotsManager = builder.robotsManager;
     }
 
     public void start() {
@@ -53,7 +53,7 @@ public class CrawlerEngine {
             try {
                 // fetch
                 PageContent pageContent = fetcher.fetch(currentUrl);
-                checker.addNewUrl(currentUrl);
+                checker.addNewUrl(pageContent.url());
                 if (checker.getVisitedUrlCount() % 100 == 0) {
                     CrawlerStats.addLog("Crawled [" + checker.getVisitedUrlCount() + "/" + maxPages + "]: " + currentUrl,
                             "CrawlerEngine",
@@ -72,14 +72,17 @@ public class CrawlerEngine {
                 }
 
                 buffer.addPage(pageContent);
-                Thread.sleep(politenessDelayMs);
+                applyPoliteDelay();
 
+
+            } catch (Fetcher.NonHtmlContentException ignored) {
             } catch (Exception e) {
-                if (e.getMessage().contains("Fatal Database Error")) {
+                String msg = e.getMessage() != null ? e.getMessage() : "Unknown error";
+                if (msg.contains("Fatal Database Error")) {
                     CrawlerStats.addLog("Crawler stopped due to database failure.", "Engine", MessageCodes.CRUCIAL_ERROR, true);
                     break;
                 }
-                CrawlerStats.addLog("Failed to crawl: " + currentUrl + " | Reason: " + e.getMessage(),
+                CrawlerStats.addLog("Failed to crawl: " + currentUrl + " | Reason: " + msg,
                         "Crawler Engine", MessageCodes.ERROR, true);
             }
         }
@@ -87,6 +90,78 @@ public class CrawlerEngine {
         buffer.flushRemaining();
 
         System.out.println("Crawling finished! Total pages crawled: " + checker.getVisitedUrlCount());
+        System.out.println("Queue Size at last : " + queue.queueSize());
+        System.out.println("url visited (with duplicate): " + queue.getUrlCount());
         System.out.println("Crawled Pages Stored into: " + PageRepository.getDB_URL());
+    }
+
+    private void applyPoliteDelay() {
+        try {
+            // create a randomness to apply polite delay (near by zero)
+            double r = Math.random() * Math.random();
+//            delay -- 2*delay
+            long delayMs = politenessDelayMs + (long) (r * politenessDelayMs);
+
+            Thread.sleep(delayMs);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+
+    public static class Builder {
+
+        private UrlQueue queue;
+        private UrlChecker checker;
+        private Fetcher fetcher;
+        private HtmlParser parser;
+        private RobotsTxtManager robotsManager;
+        private HtmlBuffer buffer;
+
+
+        public Builder setQueue(UrlQueue queue) {
+            this.queue = queue;
+            return this;
+        }
+
+        public Builder setChecker(UrlChecker checker) {
+            this.checker = checker;
+            return this;
+        }
+
+        public Builder setFetcher(Fetcher fetcher) {
+            this.fetcher = fetcher;
+            return this;
+        }
+
+        public Builder setParser(HtmlParser parser) {
+            this.parser = parser;
+            return this;
+
+        }
+
+        public Builder setRobotsTxtManager(RobotsTxtManager robotsManager) {
+            this.robotsManager = robotsManager;
+            return this;
+        }
+
+        public Builder setBuffer(HtmlBuffer buffer) {
+            this.buffer = buffer;
+            return this;
+        }
+
+        public CrawlerEngine build(String seedUrl, String baseDomain, int maxPages, long politenessDelayMs) {
+            Object[] args = {queue, checker, fetcher, parser, robotsManager};
+            for (Object arg : args) {
+                if (arg == null) {
+                    throw new IllegalArgumentException("All dependencies must be provided");
+                }
+            }
+
+            return new CrawlerEngine(seedUrl, baseDomain, maxPages, politenessDelayMs, this);
+
+
+        }
+
     }
 }
